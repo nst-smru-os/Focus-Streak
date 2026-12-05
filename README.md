@@ -32,6 +32,8 @@ npm ci
 npm run dev
 ```
 
+`npm ci` installs the dependency versions recorded in `package-lock.json`.
+
 Open the local address printed by Vite. Stop the server with Ctrl+C.
 
 ## Useful commands
