@@ -73,7 +73,7 @@ export function WeekGrid({ data }: WeekGridProps) {
           <tbody>
             {habits.map((habit) => (
               <tr key={habit.id} className="border-t border-border">
-                <th scope="row" className="px-4 py-3 text-left font-normal">
+                <th scope="row" className="px-4 py-3 text-left font-normal whitespace-nowrap">
                   {habit.name}
                 </th>
                 {dates.map((date) => {

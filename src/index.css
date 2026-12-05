@@ -122,7 +122,7 @@
   --border: #2a3340;
   --input: #3a4556;
   --ring: #5b8aff;
-  --destructive: #ff6b6b;
+  --destructive: #ff9292;
   --success: #3dcf8e;
   --warning: #e0a03a;
   --surface: #1a212b;
@@ -486,7 +486,7 @@ input::placeholder {
 }
 .habit-link-control select {
   appearance: none;
-  width: 100%;
+  width: 260px;
   min-height: 40px;
   padding: 8px 36px 8px 10px;
   border: 1px solid var(--input);
@@ -581,7 +581,7 @@ input::placeholder {
 .habit-info strong,
 .habit-info small {
   display: block;
-  overflow: hidden;
+  overflow: visible;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -605,11 +605,11 @@ input::placeholder {
   text-align: left;
   flex: 1;
   min-width: 0;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 .task-name.done {
-  text-decoration: line-through;
-  color: var(--muted-foreground);
+  text-decoration: none;
+  color: var(--foreground);
 }
 .task-name small {
   color: var(--primary);
@@ -672,7 +672,7 @@ input::placeholder {
   position: absolute;
   z-index: 20;
   bottom: calc(100% + 8px);
-  right: 0;
+  left: 0;
   width: 220px;
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -746,6 +746,7 @@ input::placeholder {
 .log-panel li div {
   display: flex;
   flex-direction: column;
+  white-space: nowrap;
 }
 .log-panel li div:last-child {
   text-align: right;
@@ -809,6 +810,9 @@ input::placeholder {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
+}
+.settings-save-bar output {
+  padding-block: 48px;
 }
 .primary-button {
   background: var(--primary);
@@ -967,9 +971,11 @@ input::placeholder {
   }
   .mode-switch {
     margin-top: 10px;
+    flex-wrap: nowrap;
   }
   .mode-switch button {
     padding: 7px 10px;
+    min-width: 110px;
   }
   .timer-center {
     padding: 12px 0 8px;
@@ -1012,7 +1018,7 @@ input::placeholder {
     padding-block: 18px;
   }
   .settings-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
   .settings-save-bar {
@@ -1240,7 +1246,7 @@ h3,
   padding: 0;
   border: 0;
   background: transparent;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 .mode-switch button {
   border: 1px solid #819d66;
@@ -1333,7 +1339,7 @@ h3,
 }
 .timer-expanded .focus-view-toggle {
   position: fixed;
-  top: 24px;
+  top: 45%;
   right: 32px;
 }
 .timer-expanded .timer-center {

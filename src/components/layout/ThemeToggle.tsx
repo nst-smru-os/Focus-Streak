@@ -32,7 +32,7 @@ export function ThemeToggle() {
             type="button"
             aria-pressed={selected}
             aria-label={label}
-            variant={selected ? 'secondary' : 'ghost'}
+            variant={selected ? 'ghost' : 'secondary'}
             size="icon-sm"
             onClick={() => setTheme(choice)}
           >
