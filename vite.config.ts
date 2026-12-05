@@ -12,6 +12,7 @@ export default defineConfig({
     },
   },
   test: {
+    include: ['src/**/*.test.{ts,tsx}', '.github/scripts/*.test.mjs'],
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,

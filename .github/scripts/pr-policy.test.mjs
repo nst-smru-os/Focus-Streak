@@ -1,4 +1,4 @@
-const { test } = process.env.VITEST ? await import('vitest') : await import('node:test')
+const { test } = await import(process.env.VITEST ? 'vitest' : 'node:test')
 import assert from 'node:assert/strict'
 import { checkBody, checkIssue, isMaintainer, missingTrailers } from './pr-policy.mjs'
 
