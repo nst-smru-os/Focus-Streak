@@ -93,6 +93,12 @@ export function migrate(raw: unknown): StoredData {
   }
   if (incoming.tasks !== undefined && !Array.isArray(incoming.tasks))
     throw new Error('Invalid tasks')
+  const lastExportedAt =
+    typeof incoming.lastExportedAt === 'string' &&
+    incoming.lastExportedAt.length > 0 &&
+    Number.isFinite(Date.parse(incoming.lastExportedAt))
+      ? incoming.lastExportedAt
+      : undefined
   return {
     ...incoming,
     version: 1,
@@ -101,6 +107,7 @@ export function migrate(raw: unknown): StoredData {
     sessions: incoming.sessions,
     settings,
     tasks: incoming.tasks ?? [],
+    lastExportedAt,
   }
 }
 function defaultSettings(): Settings {

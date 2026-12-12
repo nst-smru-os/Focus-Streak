@@ -831,6 +831,16 @@ input::placeholder {
   color: var(--muted-foreground);
   margin-top: 4px;
 }
+.data-tools .export-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 0.9rem;
+}
+.data-tools .export-status svg {
+  flex-shrink: 0;
+}
 .data-tools button,
 .file-button {
   display: inline-block;

@@ -38,4 +38,5 @@ export type StoredData = {
   settings: Settings
   tasks?: Task[]
   activeTaskId?: string
+  lastExportedAt?: string
 }

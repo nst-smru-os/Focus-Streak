@@ -1,5 +1,5 @@
 import { useEffect, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react'
-import { Check, Plus, Settings2, Trash2 } from 'lucide-react'
+import { Check, Clock, Plus, Settings2, Trash2 } from 'lucide-react'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { HabitPanel } from '@/features/habits/HabitPanel'
 import { TimerPanel } from '@/features/timer/TimerPanel'
@@ -99,9 +99,19 @@ function Tasks({ data, onDataChange }: Props) {
     </section>
   )
 }
+function formatLastExported(timestamp?: string): string | null {
+  if (!timestamp) return null
+  const date = new Date(timestamp)
+  if (Number.isNaN(date.getTime())) return null
+  return new Intl.DateTimeFormat(undefined, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+}
 function SettingsPanel({ data, onDataChange }: Props) {
   const [draft, setDraft] = useState(data.settings)
   const [message, setMessage] = useState('')
+  const lastExportedLabel = formatLastExported(data.lastExportedAt)
   function update<K extends keyof Settings>(key: K, value: Settings[K]) {
     setDraft((d) => ({ ...d, [key]: value }))
   }
@@ -198,16 +208,35 @@ function SettingsPanel({ data, onDataChange }: Props) {
       <div className="data-tools">
         <h3>Your data</h3>
         <p>Stored on this device. Export a backup to keep it safe.</p>
+        <p className="export-status">
+          <Clock size={14} aria-hidden="true" />
+          {lastExportedLabel ? (
+            <span>
+              Last backup export initiated:{' '}
+              <time dateTime={data.lastExportedAt}>{lastExportedLabel}</time>.
+            </span>
+          ) : (
+            <span>No backup export initiated on this device yet.</span>
+          )}
+        </p>
         <button
           onClick={() => {
-            const url = URL.createObjectURL(
-              new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
-            )
-            const a = document.createElement('a')
-            a.href = url
-            a.download = 'focus-streak-backup.json'
-            a.click()
-            URL.revokeObjectURL(url)
+            let url: string | undefined
+            try {
+              const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' })
+              url = URL.createObjectURL(blob)
+              const a = document.createElement('a')
+              a.href = url
+              a.download = 'focus-streak-backup.json'
+              a.click()
+              const exportedAt = new Date().toISOString()
+              onDataChange((d) => ({ ...d, lastExportedAt: exportedAt }))
+              setMessage('Backup export initiated.')
+            } catch {
+              setMessage('Could not export this backup. Try again.')
+            } finally {
+              if (url) URL.revokeObjectURL(url)
+            }
           }}
         >
           Export data

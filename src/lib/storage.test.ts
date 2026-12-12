@@ -54,4 +54,32 @@ it('migrates older data without settings without dropping records', () => {
   )
   expect(load().habits[0]?.name).toBe('Read')
   expect(load().settings.focusMinutes).toBe(25)
+  expect(load().lastExportedAt).toBeUndefined()
+})
+
+it('preserves valid lastExportedAt and ignores invalid metadata in older backups', () => {
+  const validTimestamp = '2026-12-10T14:30:00.000Z'
+  localStorage.setItem(
+    'focus-streak:v1',
+    JSON.stringify({
+      version: 1,
+      habits: [],
+      checkIns: [],
+      sessions: [],
+      lastExportedAt: validTimestamp,
+    }),
+  )
+  expect(load().lastExportedAt).toBe(validTimestamp)
+
+  localStorage.setItem(
+    'focus-streak:v1',
+    JSON.stringify({
+      version: 1,
+      habits: [],
+      checkIns: [],
+      sessions: [],
+      lastExportedAt: 'not-a-date',
+    }),
+  )
+  expect(load().lastExportedAt).toBeUndefined()
 })
