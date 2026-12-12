@@ -13,6 +13,7 @@ The value is a `StoredData` object:
 | `settings` | `Settings` |
 | `tasks` | `Task[]`, defaults to an empty list for older data |
 | `activeTaskId` | Optional selected task ID |
+| `lastExportedAt` | Optional ISO timestamp of the last export |
 
 `Habit` has `id`, `name`, `color` (`coral`, `mint`, `violet`, `amber`, `sky`, or `pink`), `createdAt` (ISO timestamp), and optional `archivedAt`.
 

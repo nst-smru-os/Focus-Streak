@@ -157,3 +157,69 @@ it('announces invalid settings and preserves the saved session duration', async 
   expect(screen.getByRole('status')).toHaveTextContent('Enter whole numbers')
   expect(load().settings.focusMinutes).toBe(25)
 })
+
+it('tracks initiated backup exports across first export, later export, and reload', async () => {
+  const user = userEvent.setup()
+  const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:backup')
+  const revokeObjectURL = vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
+  const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
+
+  try {
+    const firstRender = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByText('No backup export initiated on this device yet.')).toBeInTheDocument()
+    expect(load().lastExportedAt).toBeUndefined()
+
+    await user.click(screen.getByRole('button', { name: 'Export data' }))
+    expect(createObjectURL).toHaveBeenCalledTimes(1)
+    expect(anchorClick).toHaveBeenCalledTimes(1)
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:backup')
+
+    const firstExportedAt = load().lastExportedAt
+    expect(firstExportedAt).toBeDefined()
+    expect(screen.getByText(/Last backup export initiated:/)).toBeInTheDocument()
+    const firstTimeEl = screen.getByText(/Last backup export initiated:/).querySelector('time')
+    expect(firstTimeEl).toHaveAttribute('datetime', firstExportedAt)
+
+    await new Promise((resolve) => setTimeout(resolve, 10))
+    await user.click(screen.getByRole('button', { name: 'Export data' }))
+    const secondExportedAt = load().lastExportedAt
+    expect(secondExportedAt).toBeDefined()
+    expect(secondExportedAt).not.toBe(firstExportedAt)
+
+    firstRender.unmount()
+
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    const reloadedTimeEl = screen.getByText(/Last backup export initiated:/).querySelector('time')
+    expect(reloadedTimeEl).toHaveAttribute('datetime', secondExportedAt)
+  } finally {
+    createObjectURL.mockRestore()
+    revokeObjectURL.mockRestore()
+    anchorClick.mockRestore()
+  }
+})
+
+it('shows never-exported state for missing metadata and keeps timestamp unchanged on export failure', async () => {
+  const user = userEvent.setup()
+  const existing = defaultData()
+  delete existing.lastExportedAt
+  save(existing)
+
+  const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockImplementation(() => {
+    throw new Error('Blob failed')
+  })
+
+  try {
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByText('No backup export initiated on this device yet.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Export data' }))
+    expect(screen.getByRole('status')).toHaveTextContent('Could not export this backup. Try again.')
+    expect(load().lastExportedAt).toBeUndefined()
+    expect(screen.getByText('No backup export initiated on this device yet.')).toBeInTheDocument()
+  } finally {
+    createObjectURL.mockRestore()
+  }
+})
