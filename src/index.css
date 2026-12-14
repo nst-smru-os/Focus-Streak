@@ -608,8 +608,9 @@ input::placeholder {
   white-space: nowrap;
 }
 .task-name.done {
-  text-decoration: none;
-  color: var(--foreground);
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+  opacity: 0.75;
 }
 .task-name small {
   color: var(--primary);
