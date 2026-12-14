@@ -747,9 +747,14 @@ input::placeholder {
 .log-panel li div {
   display: flex;
   flex-direction: column;
-  white-space: nowrap;
+}
+.log-panel li div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .log-panel li div:last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

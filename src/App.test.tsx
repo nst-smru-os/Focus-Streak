@@ -24,6 +24,41 @@ describe('App', () => {
     expect(screen.getByRole('button', { name: 'History' })).toBeInTheDocument()
   })
 
+  it('shows complete long session titles and metadata in newest-first order', async () => {
+    const data = defaultData()
+    const title = `A long task ${'unbrokenword'.repeat(10)}`
+    data.sessions = [
+      {
+        id: 'older',
+        kind: 'focus',
+        completed: false,
+        startedAt: '2026-12-13T10:00:00.000Z',
+        endedAt: '2026-12-13T10:25:00.000Z',
+        taskTitle: 'Earlier task',
+      },
+      {
+        id: 'newer',
+        kind: 'focus',
+        completed: true,
+        startedAt: '2026-12-14T10:00:00.000Z',
+        endedAt: '2026-12-14T10:25:00.000Z',
+        taskTitle: title,
+      },
+    ]
+    save(data)
+    render(<App />)
+    await userEvent.setup().click(screen.getByRole('button', { name: 'History' }))
+
+    const log = screen.getByRole('heading', { name: 'Session log' }).closest('section')!
+    const entries = within(log).getAllByRole('listitem')
+    expect(entries[0]).toHaveTextContent(title)
+    expect(entries[0]).toHaveTextContent('25 min')
+    expect(entries[0]).toHaveTextContent('Completed')
+    expect(entries[0]).toHaveTextContent(new Date('2026-12-14T10:25:00.000Z').toLocaleDateString())
+    expect(entries[1]).toHaveTextContent('Earlier task')
+    expect(entries[1]).toHaveTextContent('Skipped')
+  })
+
   it('keeps a habit and its check-in after reloading the app', async () => {
     const user = userEvent.setup()
     const first = render(<App />)
