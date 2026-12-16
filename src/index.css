@@ -813,7 +813,7 @@ input::placeholder {
   gap: 12px;
 }
 .settings-save-bar output {
-  padding-block: 48px;
+  padding-block: 0;
 }
 .primary-button {
   background: var(--primary);
