@@ -608,8 +608,9 @@ input::placeholder {
   white-space: nowrap;
 }
 .task-name.done {
-  text-decoration: none;
-  color: var(--foreground);
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+  opacity: 0.75;
 }
 .task-name small {
   color: var(--primary);
@@ -812,7 +813,7 @@ input::placeholder {
   gap: 12px;
 }
 .settings-save-bar output {
-  padding-block: 48px;
+  padding-block: 0;
 }
 .primary-button {
   background: var(--primary);

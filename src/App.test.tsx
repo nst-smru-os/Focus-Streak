@@ -157,3 +157,37 @@ it('announces invalid settings and preserves the saved session duration', async 
   expect(screen.getByRole('status')).toHaveTextContent('Enter whole numbers')
   expect(load().settings.focusMinutes).toBe(25)
 })
+
+it('styles completed tasks distinctly from unfinished tasks without breaking controls', async () => {
+  const user = userEvent.setup()
+  render(<App />)
+
+  const input = screen.getByLabelText('Task title')
+  await user.type(input, 'Complete Python assignment')
+  await user.click(screen.getByRole('button', { name: 'Add task' }))
+  await user.type(input, 'Revise Mathematics')
+  await user.click(screen.getByRole('button', { name: 'Add task' }))
+
+  const unfinishedButton = screen.getByRole('button', { name: 'Revise Mathematics' })
+  expect(unfinishedButton).toHaveClass('task-name')
+  expect(unfinishedButton).not.toHaveClass('done')
+  expect(unfinishedButton).toBeEnabled()
+
+  await user.click(screen.getByRole('button', { name: 'Complete Complete Python assignment' }))
+
+  const reopenButton = screen.getByRole('button', { name: 'Reopen Complete Python assignment' })
+  expect(reopenButton).toHaveClass('checked')
+
+  const completedTitle = screen.getByRole('button', { name: 'Complete Python assignment' })
+  expect(completedTitle).toHaveClass('task-name', 'done')
+  expect(completedTitle).toBeDisabled()
+  expect(unfinishedButton).toHaveClass('task-name')
+  expect(unfinishedButton).not.toHaveClass('done')
+  expect(unfinishedButton).toBeEnabled()
+
+  await user.click(reopenButton)
+  expect(
+    screen.getByRole('button', { name: 'Complete Complete Python assignment' }),
+  ).not.toHaveClass('checked')
+  expect(screen.getByRole('button', { name: 'Complete Python assignment' })).not.toHaveClass('done')
+})

@@ -10,7 +10,7 @@ import {
 import { Check, ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react'
 import { createId } from '@/lib/storage'
 import { localDateISO } from '@/lib/date'
-import { currentStreak } from '@/lib/streak'
+import { currentStreak, longestStreak } from '@/lib/streak'
 import type { HabitColor, StoredData } from '@/types'
 type Props = { data: StoredData; onDataChange: Dispatch<SetStateAction<StoredData>> }
 export function HabitPanel({ data, onDataChange }: Props) {
@@ -88,6 +88,7 @@ export function HabitPanel({ data, onDataChange }: Props) {
             const dates = data.checkIns.filter((c) => c.habitId === h.id).map((c) => c.date)
             const done = dates.includes(today)
             const streak = currentStreak(dates, today)
+            const bestStreak = longestStreak(dates)
             return (
               <li
                 key={h.id}
@@ -107,7 +108,9 @@ export function HabitPanel({ data, onDataChange }: Props) {
                 </button>
                 <div className="habit-info">
                   <strong>{h.name}</strong>
-                  <small>{streak}-day streak</small>
+                  <small>
+                    {streak}-day streak · Best: {bestStreak} {bestStreak === 1 ? 'day' : 'days'}
+                  </small>
                 </div>
                 <button
                   className="icon-action"
