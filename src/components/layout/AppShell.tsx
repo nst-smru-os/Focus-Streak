@@ -1,4 +1,11 @@
-import { useEffect, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type SetStateAction,
+} from 'react'
 import { Check, Plus, Settings2, Trash2 } from 'lucide-react'
 import { ThemeToggle } from '@/components/layout/ThemeToggle'
 import { HabitPanel } from '@/features/habits/HabitPanel'
@@ -16,6 +23,18 @@ function minutes(s: StoredData['sessions'][number]) {
 }
 function Tasks({ data, onDataChange }: Props) {
   const [title, setTitle] = useState('')
+  const [editingTaskId, setEditingTaskId] = useState<string | null>(null)
+  const [notesDraft, setNotesDraft] = useState('')
+  const notesInputRef = useRef<HTMLTextAreaElement>(null)
+  const returnFocusId = useRef<string | null>(null)
+  useEffect(() => {
+    if (editingTaskId) {
+      notesInputRef.current?.focus()
+    } else if (returnFocusId.current) {
+      document.getElementById(`notes-trigger-${returnFocusId.current}`)?.focus()
+      returnFocusId.current = null
+    }
+  }, [editingTaskId])
   function add(e: FormEvent) {
     e.preventDefault()
     const value = title.trim()
@@ -27,6 +46,28 @@ function Tasks({ data, onDataChange }: Props) {
       activeTaskId: d.activeTaskId || id,
     }))
     setTitle('')
+  }
+  function editNotes(id: string, notes?: string) {
+    setEditingTaskId(id)
+    setNotesDraft(notes ?? '')
+  }
+  function cancelNotes() {
+    returnFocusId.current = editingTaskId
+    setEditingTaskId(null)
+    setNotesDraft('')
+  }
+
+  function saveNotes(id: string) {
+    const notes = notesDraft.trim()
+
+    if (notes.length > 250) return
+
+    onDataChange((d) => ({
+      ...d,
+      tasks: (d.tasks ?? []).map((t) => (t.id === id ? { ...t, notes } : t)),
+    }))
+
+    cancelNotes()
   }
   return (
     <section className="panel tasks-panel" aria-label="Task queue">
@@ -56,15 +97,63 @@ function Tasks({ data, onDataChange }: Props) {
             >
               {t.completed && <Check size={15} />}
             </button>
-            <button
-              className={`task-name ${t.completed ? 'done' : ''}`}
-              disabled={t.completed}
-              aria-pressed={data.activeTaskId === t.id}
-              onClick={() => onDataChange((d) => ({ ...d, activeTaskId: t.id }))}
-            >
-              {t.title}
-              {data.activeTaskId === t.id && !t.completed && <small>Active</small>}
-            </button>
+            <div className="task-notes-content">
+              <button
+                className={`task-name ${t.completed ? 'done' : ''}`}
+                disabled={t.completed}
+                aria-pressed={data.activeTaskId === t.id}
+                onClick={() => onDataChange((d) => ({ ...d, activeTaskId: t.id }))}
+              >
+                {t.title}
+                {data.activeTaskId === t.id && !t.completed && <small>Active</small>}
+              </button>
+
+              {editingTaskId === t.id ? (
+                <div className="task-notes-editor">
+                  <label htmlFor={`notes-${t.id}`}>Notes for {t.title}</label>
+
+                  <textarea
+                    ref={notesInputRef}
+                    id={`notes-${t.id}`}
+                    aria-describedby={`notes-limit-${t.id}`}
+                    value={notesDraft}
+                    maxLength={250}
+                    rows={3}
+                    onChange={(e) => setNotesDraft(e.target.value)}
+                  />
+
+                  <small id={`notes-limit-${t.id}`}>{notesDraft.length}/250 characters</small>
+
+                  <div className="task-notes-actions">
+                    <button
+                      type="button"
+                      className="primary-button"
+                      onClick={() => saveNotes(t.id)}
+                    >
+                      Save
+                    </button>
+
+                    <button type="button" onClick={cancelNotes}>
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {t.notes && <p className="task-notes-text">{t.notes}</p>}
+
+                  <button
+                    type="button"
+                    id={`notes-trigger-${t.id}`}
+                    className="task-notes-trigger"
+                    aria-label={`${t.notes ? 'Edit' : 'Add'} notes for ${t.title}`}
+                    onClick={() => editNotes(t.id, t.notes)}
+                  >
+                    {t.notes ? 'Edit notes' : 'Add notes'}
+                  </button>
+                </>
+              )}
+            </div>
             <button
               className="icon-action"
               aria-label={`Delete task ${t.title}`}

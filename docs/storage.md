@@ -20,7 +20,7 @@ The value is a `StoredData` object:
 
 `FocusSession` has `id`, `kind` (`focus`, `shortBreak`, or `longBreak`), `startedAt`, `endedAt`, `completed`, and optional `habitId`, `taskTitle`, and `durationMinutes`. New sessions record duration separately so paused time does not inflate completed focus minutes. Older sessions fall back to their timestamps.
 
-`Task` has `id`, `title`, and `completed`.
+`Task` has `id`, `title`, `completed`, and optional `notes` (plain text, at most 250 characters). Older tasks without notes remain valid.
 
 `Settings` has `focusMinutes` (default 25), `shortBreakMinutes` (default 5), `longBreakMinutes` (default 15), `longBreakEvery` (default 4), `theme` (`light`, `dark`, or `system`), and `sound` (default `true`).
 

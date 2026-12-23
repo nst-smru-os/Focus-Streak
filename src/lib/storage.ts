@@ -76,7 +76,8 @@ export function migrate(raw: unknown): StoredData {
             validRecord(t) &&
             validText(t.id) &&
             validText(t.title) &&
-            typeof t.completed === 'boolean',
+            typeof t.completed === 'boolean' &&
+            (t.notes === undefined || (typeof t.notes === 'string' && t.notes.length <= 250)),
         )))
   )
     throw new Error('Invalid records')
