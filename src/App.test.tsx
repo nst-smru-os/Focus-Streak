@@ -191,3 +191,135 @@ it('styles completed tasks distinctly from unfinished tasks without breaking con
   ).not.toHaveClass('checked')
   expect(screen.getByRole('button', { name: 'Complete Python assignment' })).not.toHaveClass('done')
 })
+
+describe('task notes', () => {
+  function seedTasks() {
+    const data = defaultData()
+    data.tasks = [
+      { id: 'active', title: 'Read', completed: false },
+      { id: 'other', title: 'Study', completed: false },
+      { id: 'done', title: 'Review', completed: true, notes: 'Keep this' },
+    ]
+    data.activeTaskId = 'active'
+    save(data)
+    return data
+  }
+
+  it('saves plain text on an old task and persists it without changing other task fields', async () => {
+    const user = userEvent.setup()
+    const original = seedTasks()
+    const app = render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Add notes for Study' }))
+    const input = screen.getByRole('textbox', { name: 'Notes for Study' })
+    expect(input).toHaveFocus()
+    expect(input).toHaveAccessibleDescription('0/250 characters')
+    const notes = '<b>Study</b>\n- Practice loops'
+    await user.type(input, notes)
+    await user.tab()
+    expect(screen.getByRole('button', { name: 'Save' })).toHaveFocus()
+    await user.keyboard('{Enter}')
+    expect(screen.getByRole('button', { name: 'Edit notes for Study' })).toHaveFocus()
+    expect(load()).toEqual({
+      ...original,
+      tasks: original.tasks?.map((task) => (task.id === 'other' ? { ...task, notes } : task)),
+    })
+    app.unmount()
+    render(<App />)
+    const text = screen.getByText(notes, { normalizer: (value) => value })
+    expect(text.tagName).toBe('P')
+    expect(text.querySelector('b')).toBeNull()
+    expect(screen.getByRole('button', { name: 'ReadActive' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+  })
+
+  it('cancels new and existing notes using the keyboard and restores focus', async () => {
+    const user = userEvent.setup()
+    const original = seedTasks()
+    render(<App />)
+    for (const title of ['Study', 'Review']) {
+      const name = `${title === 'Study' ? 'Add' : 'Edit'} notes for ${title}`
+      screen.getByRole('button', { name }).focus()
+      await user.keyboard('{Enter}')
+      const input = screen.getByRole('textbox', { name: `Notes for ${title}` })
+      expect(input).toHaveFocus()
+      await user.clear(input)
+      await user.type(input, 'Discard this')
+      await user.tab()
+      await user.tab()
+      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+      await user.keyboard('{Enter}')
+      expect(screen.getByRole('button', { name })).toHaveFocus()
+      expect(load()).toEqual(original)
+      await user.keyboard('{Enter}')
+      expect(screen.getByRole('textbox', { name: `Notes for ${title}` })).toHaveValue(
+        title === 'Study' ? '' : 'Keep this',
+      )
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    }
+  })
+
+  it('enforces the input limit and saves exactly 250 characters', async () => {
+    const user = userEvent.setup()
+    seedTasks()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Add notes for Study' }))
+    const input = screen.getByRole('textbox', { name: 'Notes for Study' })
+    await user.paste('x'.repeat(250))
+    await user.type(input, 'y')
+    expect(input).toHaveValue('x'.repeat(250))
+    expect(input).toHaveAccessibleDescription('250/250 characters')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(load().tasks?.[1]?.notes).toBe('x'.repeat(250))
+  })
+
+  it.each(['', '   '])(
+    'clears completed task notes with %j without changing selection or completion',
+    async (notes) => {
+      const user = userEvent.setup()
+      const original = seedTasks()
+      render(<App />)
+      await user.click(screen.getByRole('button', { name: 'Edit notes for Review' }))
+      const input = screen.getByRole('textbox', { name: 'Notes for Review' })
+      await user.clear(input)
+      if (notes) await user.type(input, notes)
+      await user.click(screen.getByRole('button', { name: 'Save' }))
+      expect(screen.getByRole('button', { name: 'Add notes for Review' })).toHaveFocus()
+      expect(load()).toEqual({
+        ...original,
+        tasks: original.tasks?.map((task) => (task.id === 'done' ? { ...task, notes: '' } : task)),
+      })
+      expect(screen.getByRole('button', { name: 'Review' })).toBeDisabled()
+    },
+  )
+
+  it('preserves notes through completion, reopening and active task selection', async () => {
+    const user = userEvent.setup()
+    seedTasks()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'Add notes for Read' }))
+    await user.type(screen.getByRole('textbox', { name: 'Notes for Read' }), 'Chapter 2')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(screen.getByRole('button', { name: 'Complete Read' }))
+    expect(load().tasks?.[0]).toMatchObject({ completed: true, notes: 'Chapter 2', title: 'Read' })
+    expect(load().activeTaskId).toBe('')
+    await user.click(screen.getByRole('button', { name: 'Reopen Read' }))
+    await user.click(screen.getByRole('button', { name: 'Read' }))
+    expect(load().activeTaskId).toBe('active')
+    expect(load().tasks?.[0]).toMatchObject({ completed: false, notes: 'Chapter 2', title: 'Read' })
+  })
+
+  it('reports invalid saved notes without replacing the original data', () => {
+    const original = seedTasks()
+    const raw = JSON.stringify({
+      ...original,
+      tasks: [{ id: 'bad', title: 'Study', completed: false, notes: {} }],
+    })
+    localStorage.setItem('focus-streak:v1', raw)
+    render(<App />)
+    expect(localStorage.getItem('focus-streak:v1')).toBe(raw)
+    expect(screen.queryByRole('region', { name: 'Task queue' })).not.toBeInTheDocument()
+    expect(screen.getByText(/saved data/i)).toBeInTheDocument()
+  })
+})

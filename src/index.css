@@ -607,6 +607,63 @@ input::placeholder {
   min-width: 0;
   white-space: nowrap;
 }
+.task-notes-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.task-notes-content .task-name {
+  max-width: 100%;
+}
+
+.task-notes-editor {
+  display: grid;
+  gap: 8px;
+  margin-block: 8px;
+}
+
+.task-notes-editor textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  font: inherit;
+  border: 1px solid var(--input);
+  background: var(--panel);
+  color: var(--foreground);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+
+.task-notes-editor textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.task-notes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.task-notes-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task-notes-trigger {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: var(--primary);
+  padding: 4px 0;
+  font-size: 12px;
+  cursor: pointer;
+}
 .task-name.done {
   text-decoration: line-through;
   color: var(--muted-foreground);
