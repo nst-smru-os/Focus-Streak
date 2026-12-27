@@ -486,7 +486,7 @@ input::placeholder {
 }
 .habit-link-control select {
   appearance: none;
-  width: 260px;
+  width: 100%;
   min-height: 40px;
   padding: 8px 36px 8px 10px;
   border: 1px solid var(--input);
