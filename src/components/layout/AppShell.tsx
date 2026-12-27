@@ -437,7 +437,11 @@ export function AppShell() {
                       <strong>{Math.round(minutes(s))} min</strong>
                       <span>
                         {s.completed ? 'Completed' : 'Skipped'} ·{' '}
-                        {new Date(s.endedAt).toLocaleDateString()}
+                        {new Date(s.endedAt).toLocaleDateString()},{' '}
+                        {new Date(s.endedAt).toLocaleTimeString(undefined, {
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })}
                       </span>
                     </div>
                   </li>
