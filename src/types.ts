@@ -18,7 +18,7 @@ export type FocusSession = {
   taskTitle?: string
   durationMinutes?: number
 }
-export type Task = { id: string; title: string; completed: boolean }
+export type Task = { id: string; title: string; completed: boolean; notes?: string }
 export type Settings = {
   focusMinutes: number
   shortBreakMinutes: number
