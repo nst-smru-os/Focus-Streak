@@ -192,6 +192,32 @@ it('styles completed tasks distinctly from unfinished tasks without breaking con
   expect(screen.getByRole('button', { name: 'Complete Python assignment' })).not.toHaveClass('done')
 })
 
+it.each([
+  ['Asia/Kolkata', '10:05'],
+  ['Europe/London', '4:35'],
+])('shows the local end time in the session log for %s', async (timeZone, time) => {
+  vi.stubEnv('TZ', timeZone)
+  try {
+    const data = defaultData()
+    data.sessions = [
+      {
+        id: 'session-1',
+        kind: 'focus',
+        startedAt: '2026-12-04T04:10:00Z',
+        endedAt: '2026-12-04T04:35:00Z',
+        completed: true,
+      },
+    ]
+    save(data)
+    const user = userEvent.setup()
+    render(<App />)
+    await user.click(screen.getByRole('button', { name: 'History' }))
+    expect(screen.getByText(/^Completed ·/)).toHaveTextContent(time)
+  } finally {
+    vi.unstubAllEnvs()
+  }
+})
+
 describe('task notes', () => {
   function seedTasks() {
     const data = defaultData()
